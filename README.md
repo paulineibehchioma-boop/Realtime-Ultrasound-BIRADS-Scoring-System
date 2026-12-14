@@ -61,11 +61,11 @@ For BUS-BRA that image is cropped around the lesion box with a margin; BrEaST im
 
 | Model | Lesion-only accuracy | Lesion-only kappa | Whole-image accuracy | Whole-image kappa | Val |
 |---|---|---|---|---|---|
-| EfficientNet-B0 | 0.627 ± 0.005 | 0.716 ± 0.020 | 0.594 ± 0.015 | 0.652 ± 0.009 | 0.795 |
-| ConvNeXt-Tiny | 0.613 ± 0.016 | 0.689 ± 0.017 | 0.582 ± 0.022 | 0.636 ± 0.035 | 0.824 |
-| DenseNet201 | 0.610 ± 0.003 | 0.675 ± 0.022 | 0.583 ± 0.002 | 0.613 ± 0.010 | 0.803 |
-| VGG16 | 0.606 ± 0.008 | 0.664 ± 0.024 | 0.568 ± 0.013 | 0.606 ± 0.023 | 0.808 |
-| MobileNetV3-Large | 0.605 ± 0.020 | 0.706 ± 0.022 | 0.559 ± 0.008 | 0.608 ± 0.008 | 0.797 |
+| EfficientNet-B0 | 0.627 ± 0.005 | 0.716 ± 0.020 | 0.514 ± 0.015 | 0.622 ± 0.009 | 0.795 |
+| ConvNeXt-Tiny | 0.613 ± 0.016 | 0.689 ± 0.017 | 0.512 ± 0.022 | 0.626 ± 0.035 | 0.824 |
+| DenseNet201 | 0.610 ± 0.003 | 0.675 ± 0.022 | 0.523 ± 0.002 | 0.613 ± 0.010 | 0.803 |
+| VGG16 | 0.606 ± 0.008 | 0.664 ± 0.024 | 0.4888 ± 0.013 | 0.606 ± 0.023 | 0.808 |
+| MobileNetV3-Large | 0.605 ± 0.020 | 0.706 ± 0.022 | 0.519 ± 0.008 | 0.608 ± 0.008 | 0.797 |
 
 **Main finding:** the lesion-only input gave a higher quadratic weighted kappa than the whole image in 19 of 20
 backbones and a higher accuracy in 15 (tied in 1, lower in 4). The average gain was about +2 points accuracy and
