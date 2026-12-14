@@ -1,0 +1,6 @@
+backbone,lesion_only_acc_mean,lesion_only_acc_sd,lesion_only_kappa_mean,lesion_only_kappa_sd,whole_image_acc_mean,whole_image_acc_sd,whole_image_kappa_mean,whole_image_kappa_sd,lesion_only_val_acc,whole_image_val_acc
+efficientnet_b0,0.627,0.005,0.716,0.02,0.594,0.015,0.652,0.009,0.795,0.796
+convnext_tiny,0.613,0.016,0.689,0.017,0.582,0.022,0.636,0.035,0.824,0.798
+densenet201,0.61,0.003,0.675,0.022,0.583,0.002,0.613,0.01,0.803,0.791
+vgg16,0.606,0.008,0.664,0.024,0.568,0.013,0.606,0.023,0.808,0.791
+mobilenet_v3_large,0.605,0.02,0.706,0.022,0.559,0.008,0.608,0.008,0.797,0.794

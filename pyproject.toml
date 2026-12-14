@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "birads-us-cascade"
+version = "0.1.0"
+description = "BI-RADS scoring for breast ultrasound: U-Net segmentation + 3-stage cascade classifier"
+requires-python = ">=3.9"
+
+[tool.setuptools.packages.find]
+include = ["birads*"]
