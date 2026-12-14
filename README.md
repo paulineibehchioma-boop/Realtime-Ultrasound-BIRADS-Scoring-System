@@ -1,35 +1,23 @@
 # Development of a Real-Time Ultrasound Breast Imaging Reporting and Data Scoring System (BI-RADS) Using a Deep Learning Algorithm
 
-This is my final year project, and **it is still in progress**. The goal is a system that scores breast ultrasound
-lesions as **BI-RADS 2, 3, 4 or 5** in real time. What is in this repository so far is the scoring model itself.
-A U-Net finds the lesion, I compute eight shape and texture features from the mask it draws, and a three-stage
-cascade classifier (a CNN image embedding joined with those features) gives the score.
+This is our final year project in Radiography and Radiological Science, Nnamdi Azikiwe University. **It is still in
+progress.** The aim is a system that scores breast ultrasound lesions as **BI-RADS 2, 3, 4 or 5** in real time.
+
+What is in this repository so far is the scoring model. A U-Net finds the lesion, eight shape and texture
+features are computed from the mask it draws, and a three-stage cascade classifier (a CNN image embedding joined
+with those features) gives the BI-RADS score.
 
 ## Where the project is now
 
 | Part | Status |
 |---|---|
 | Lesion segmentation (U-Net) | done |
-| Feature extraction and cascade classifier, 20 backbones compared | done |
-| Lesion-only vs whole-image experiment | done (results below) |
+| Feature extraction and cascade classifier, 20 backbones trained | done |
 | External testing on data the model has not seen | **under way** |
 | Real-time version (speed measurement, live input, no hand-drawn boxes) | **not started yet**, planned after external testing |
 
-So nothing here claims the system is real-time yet. The numbers below are from an internal test split of
+Nothing here claims the system is real-time yet. The numbers below come from an internal test split of
 two public datasets.
-
-## The experiment in this repository
-
-One question I wanted to answer along the way: **does the classifier do better when it only sees the lesion,
-or when it sees the whole image?** So I trained everything twice, changing only the input:
-
-| `--input-mode` | What the CNN sees |
-|---|---|
-| `mask_only` | the lesion pixels only; the background is set to zero with the U-Net mask |
-| `full` | the same cropped, contrast-enhanced image, with the background left in |
-
-Everything else is the same for both (split, features, augmentation, hyper-parameters, seed, evaluation),
-so any difference in the results comes from the input type.
 
 ## Pipeline
 
@@ -51,41 +39,27 @@ flowchart LR
 
 ## Results
 
-Test split: 323 images, patient-level 70/15/15 split (no patient appears in two splits). Every model was
-trained twice with everything else identical: once on the **lesion only** (background removed with the U-Net mask,
-`mask_only`) and once on the **whole image** (the image around the lesion with the surrounding tissue kept, `full`).
-For BUS-BRA that image is cropped around the lesion box with a margin; BrEaST images are used whole.
+Test split: 323 images, split by patient (no patient appears in two splits). Metrics are 4-class accuracy and
+quadratic weighted kappa, which counts a BI-RADS 2 scored as 5 as a bigger mistake than a 4 scored as 5.
 
-**20 ImageNet-pretrained backbones** were trained with one seed. The five below were then repeated with three seeds
-(mean ± SD over seeds 42, 43, 44; Val = mean best validation accuracy of the three stages, lesion-only model):
+We trained 20 ImageNet-pretrained backbones with one seed. The five below were then repeated with three seeds
+(mean ± SD over seeds 42, 43, 44; Val = mean best validation accuracy of the three stages):
 
-| Model | Lesion-only accuracy | Lesion-only kappa | Whole-image accuracy | Whole-image kappa | Val |
-|---|---|---|---|---|---|
-| EfficientNet-B0 | 0.627 ± 0.005 | 0.716 ± 0.020 | 0.514 ± 0.015 | 0.622 ± 0.009 | 0.795 |
-| ConvNeXt-Tiny | 0.613 ± 0.016 | 0.689 ± 0.017 | 0.512 ± 0.022 | 0.626 ± 0.035 | 0.824 |
-| DenseNet201 | 0.610 ± 0.003 | 0.675 ± 0.022 | 0.523 ± 0.002 | 0.613 ± 0.010 | 0.803 |
-| VGG16 | 0.606 ± 0.008 | 0.664 ± 0.024 | 0.4888 ± 0.013 | 0.606 ± 0.023 | 0.808 |
-| MobileNetV3-Large | 0.605 ± 0.020 | 0.706 ± 0.022 | 0.519 ± 0.008 | 0.608 ± 0.008 | 0.797 |
+| Model | Test accuracy | Test kappa | Val |
+|---|---|---|---|
+| EfficientNet-B0 | 0.627 ± 0.005 | 0.716 ± 0.020 | 0.795 |
+| ConvNeXt-Tiny | 0.613 ± 0.016 | 0.689 ± 0.017 | 0.824 |
+| DenseNet201 | 0.610 ± 0.003 | 0.675 ± 0.022 | 0.803 |
+| VGG16 | 0.606 ± 0.008 | 0.664 ± 0.024 | 0.808 |
+| MobileNetV3-Large | 0.605 ± 0.020 | 0.706 ± 0.022 | 0.797 |
 
-**Main finding:** the lesion-only input gave a higher quadratic weighted kappa than the whole image in 19 of 20
-backbones and a higher accuracy in 15 (tied in 1, lower in 4). The average gain was about +2 points accuracy and
-+0.05 kappa over the 20 backbones, and about +3.5 points and +0.07 for the five models with three seeds.
-The effect is small. On a test set of only 323 images, one comparison on its own is often not strong enough to be
-statistically significant, so I read this as a small improvement that shows up again and again, not as a proven
-large one. (`scripts/06_compare_input_modes.py` gives the bootstrap interval and McNemar p-value if you want to
-check each backbone yourself.)
+These models use the lesion-only input (the background is removed with the U-Net mask). Results for all 20
+backbones, and for the whole-image input we also tried, are in [`docs/results_summary.md`](docs/results_summary.md)
+and [`results/all_backbones_summary.csv`](results/all_backbones_summary.csv).
 
-Full tables for all 20 backbones: [`docs/results_summary.md`](docs/results_summary.md) and
-[`results/all_backbones_summary.csv`](results/all_backbones_summary.csv).
-
-**A note on picking the best model.** EfficientNet-B0 has the highest test accuracy and kappa, but I picked it by
-looking at test performance, so its numbers may be a little optimistic. ConvNeXt-Tiny has the highest validation
-accuracy (0.824), and all five models are close on validation (0.795 to 0.824).
-The backbones were trained in separate notebooks, each with its own U-Net, so comparing one backbone with another
-is only approximate. The controlled comparison is lesion-only vs whole-image *within* one backbone.
-
-`scripts/06_compare_input_modes.py` reports the paired difference with a 95% patient-level bootstrap confidence
-interval and an exact McNemar test for each backbone.
+EfficientNet-B0 has the highest test accuracy and kappa, but it was picked by looking at test performance, so its
+numbers may be a little optimistic. All five models are close on validation (0.795 to 0.824). The backbones were
+trained in separate notebooks, each with its own U-Net, so comparing one backbone with another is only approximate.
 
 ## Setup
 
@@ -117,9 +91,12 @@ python scripts/run_all.py --backbones vgg16 --seeds 42 43 44        # the VGG16 
 python scripts/run_all.py --backbones all_except_vgg16 --seeds 42    # screen all other backbones
 ```
 
+`--input-mode` chooses what the CNN sees: `mask_only` (lesion pixels only, our main setting) or `full` (the whole
+cropped image). The scripts run both by default.
+
 This trains from scratch: the U-Net first, then both input modes for each backbone you chose. It evaluates on the
 test split and writes one comparison per backbone plus `outputs/results/summary_all_backbones.md`. You can pass
-`core`, `extra`, `all`, `all_except_vgg16`, or a list of names. I also made ready-to-run Kaggle notebooks:
+`core`, `extra`, `all`, `all_except_vgg16`, or a list of names. We also made ready-to-run Kaggle notebooks:
 
 * `notebooks/run_1_vgg16.ipynb`: VGG16 only, 3 seeds.
 * `notebooks/run_2a` to `run_2e`: every other backbone, 5 at a time so each one fits in a Kaggle GPU session
@@ -142,13 +119,13 @@ Group 2e starts from RadImageNet weights (pretrained on CT, MRI and ultrasound) 
 The weight files are not in this repo, so you have to download them yourself: get the PyTorch `ResNet50` and
 `DenseNet121` files from the RadImageNet project, save them as `ResNet50.pt` and `DenseNet121.pt`, and set
 `BIRADS_MEDICAL_WEIGHTS_DIR` to that folder. If a file doesn't match the architecture the code stops with an error
-instead of training from random weights. I did not include chest X-ray models (for example TorchXRayVision),
+instead of training from random weights. We did not include chest X-ray models (for example TorchXRayVision),
 because chest X-rays are very different from breast ultrasound and those models expect a different input scaling.
-Note that these two RadImageNet backbones are set up in the code, but I did not run them for the results above.
+Note that these two RadImageNet backbones are set up in the code, but we did not run them for the results above.
 
 ### Long runs and Kaggle's 12 hour limit
 
-Training saves its progress as it goes, so if a session is cut off I don't have to start again:
+Training saves its progress as it goes, so if a session is cut off we don't have to start again:
 
 * every finished stage keeps its checkpoint and history;
 * every 5 epochs the stage in progress also writes a small resume file (`<stage>_last.pt`: model, optimizer,
@@ -173,7 +150,7 @@ python scripts/05_evaluate_cascade.py --backbone vgg16 --input-mode mask_only \
     --ckpt-stage2b outputs/checkpoints/vgg_cascade_stage2b.pth \
     --out-dir outputs/runs/vgg16_mask_only_legacy
 python scripts/06_compare_input_modes.py --backbone vgg16 \
-    --mask-only-extra outputs/runs/vgg16_mask_only_legacy
+    --mask-only-extra outputs/runs/vgg16_mask_only_legacy   # optional side-by-side with whole-image input
 ```
 
 ## Repository layout
@@ -192,7 +169,7 @@ notebooks/
   run_1_vgg16.ipynb            Kaggle: VGG16 only
   run_2a ... run_2e            Kaggle: the other backbones, 5 per notebook
   run_3_merge_results.ipynb    Kaggle: one table from all notebooks
-  archive/             my early exploratory notebooks (messy, kept for the record, outputs stripped)
+  archive/             our early exploratory notebooks (messy, kept for the record, outputs stripped)
 ```
 
 ## Method details
@@ -212,20 +189,18 @@ notebooks/
 
 ## Limitations
 
-These are the things I would want a reader to know before trusting the numbers:
+These are the things we would want a reader to know before trusting the numbers:
 
-* Both modes get the same hand-made features, and those come from the U-Net mask. So the comparison isolates the
-  *image* input, but not every use of lesion-shape information.
 * The BUS-BRA crop uses the bounding boxes that come with the dataset. A real-time system would need a detector or a
-  person to draw the box first. This is one of the things I still have to solve.
+  person to draw the box first. This is one of the things we still have to solve.
 * The U-Net saw the training images, so the masks and features for training images are probably cleaner than
   those for validation and test images.
-* The U-Net is trained on full images but, in `mask_only` mode, it is applied to the cropped images.
+* The U-Net is trained on full images but is applied to cropped images when it makes the lesion-only input.
 * The test set is small and imbalanced (only 33 images are BI-RADS 5), so single-run numbers are noisy.
-  I picked the final model after seeing test results, so they are a little optimistic (see above).
-* The two datasets were collected with different settings. External testing on new data is the step I am working
+  We picked the best model after seeing test results, so its numbers are a little optimistic.
+* The two datasets were collected with different settings. External testing on new data is the step we are working
   on now, so the results above should be read as internal results only.
-* Speed has not been measured yet, so I make no real-time claim.
+* Speed has not been measured yet, so we make no real-time claim.
 * This is research code, not a medical device. It must not be used for clinical decisions.
 
 ## Privacy
@@ -233,9 +208,16 @@ These are the things I would want a reader to know before trusting the numbers:
 No patient data, hospital images or model weights are stored in this repository, and the notebooks are saved
 without outputs. If you run it on your own images, do not commit them or any notebook output that shows them.
 
-## Author
+## Authors
 
-Ibeh Pauline Chioma, final year project.
+Final year project, Department of Radiography and Radiological Science, Nnamdi Azikiwe University
+(College of Health Sciences, Okofia, Nnewi, Anambra State).
+
+* Ibeh Pauline Chioma
+* Ezenwaka Chekwube Emmanuel
+* Elenna Nelson Chinaemezu
+
+Supervisor: Dr. N. U. Eja-Egwu
 
 ## Licence
 
