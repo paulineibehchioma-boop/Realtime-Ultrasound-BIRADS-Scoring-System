@@ -297,7 +297,7 @@ These are the things we would want a reader to know before trusting the numbers:
 
 If you use this work, please cite it as:
 
-> Ibeh Pauline Chioma, Ezenwaka Chekwube Emmanuel and Elenna Nelson Chinaemezu. [year]. *Development of a Real-Time Ultrasound Breast Imaging Reporting and Data Scoring System (BI-RADS) Using a Deep Learning Algorithm*. [GitHub repository URL / DOI]. Work in progress.
+> Ibeh Pauline Chioma, Ezenwaka Chekwube Emmanuel and Elenna Nelson Chinaemezu. [2026]. *Development of a Real-Time Ultrasound Breast Imaging Reporting and Data Scoring System (BI-RADS) Using a Deep Learning Algorithm*. [GitHub repository URL / DOI]. Work in progress.
 
 The code is released under the licence in [`LICENSE`](LICENSE) (MIT). That licence covers our code only. The datasets and any pretrained weights keep their own licences.
 
@@ -309,7 +309,7 @@ The code is released under the licence in [`LICENSE`](LICENSE) (MIT). That licen
 
 Supervisor: Dr. N. U. Eja-Egwu
 
-**Contact:** [your name, email or profile link]
+**Contact:** [IBEH PAULINE CHIOMA, https://github.com/paulineibehchioma-boop , paulineibehchioma@gmail.com]
 
 ---
 
